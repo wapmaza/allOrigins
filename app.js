@@ -56,6 +56,25 @@ module.exports = (function app() {
       // Set a User-Agent to look like a real browser
       await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36')
 
+      // Listen for network requests BEFORE enabling interception
+      page.on('request', (request) => {
+        console.log(`[NETWORK REQUEST] ${request.method()} ${request.url()}`)
+        request.continue()
+      })
+      
+      // Listen for network responses
+      page.on('response', (response) => {
+        console.log(`[NETWORK RESPONSE] ${response.status()} ${response.url()}`)
+      })
+      
+      // Listen for failed requests
+      page.on('requestfailed', (request) => {
+        console.log(`[NETWORK FAILED] ${request.failure().errorText} ${request.url()}`)
+      })
+
+      // Enable request interception AFTER setting up listeners
+      await page.setRequestInterception(true)
+
       await page.goto(url, { waitUntil: 'networkidle2' })
 
       const content = await page.content()
